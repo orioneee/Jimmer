@@ -6,8 +6,8 @@ import com.orioneee.jimmer.db.JimmerDatabase
 import java.io.File
 
 actual fun provideDbDriver(): SqlDriver {
-    val driver = JdbcSqliteDriver(url = "jdbc:sqlite:jimmer.db")
-    if(!File("jimmer.db").exists()) {
+    val driver = JdbcSqliteDriver(url = "jdbc:sqlite:jimmer.sqlite")
+    if(!File("jimmer.sqlite").exists()) {
         JimmerDatabase.Schema.create(driver)
     }
     return driver

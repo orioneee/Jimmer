@@ -12,7 +12,7 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     targetHierarchy.default()
     jvm()
-    js{
+    js {
         browser()
     }
     androidTarget {
@@ -26,14 +26,14 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-                implementation(compose.runtime)
-                implementation(compose.foundation)
-                implementation(compose.material3)
-                implementation(compose.components.resources)
-                implementation(compose.components.uiToolingPreview)
-                implementation(libs.kotlinx.coroutines.core)
-                implementation(libs.ktor.core)
-
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.components.resources)
+            implementation(compose.components.uiToolingPreview)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.core)
+            implementation(libs.coroutines.extensions)
             implementation(libs.kotlinx.datetime)
 
         }

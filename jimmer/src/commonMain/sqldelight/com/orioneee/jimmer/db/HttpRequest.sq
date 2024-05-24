@@ -1,6 +1,5 @@
 CREATE TABLE HttpRequests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    body TEXT NOT NULL,
     requestDate INTEGER NOT NULL,
     requestMethod TEXT NOT NULL,
     url TEXT NOT NULL,
@@ -12,12 +11,12 @@ CREATE TABLE HttpRequests (
     responceStatusCode INTEGER,
     responceStatusMessage TEXT,
     responseDate INTEGER,
-    responceHeaders TEXT
+    responceHeaders TEXT,
+    responseBody TEXT
 );
 
 upsertItem:
 INSERT INTO HttpRequests (
-    body,
     requestDate,
     requestMethod,
     url,
@@ -28,12 +27,28 @@ INSERT INTO HttpRequests (
     responceStatusCode,
     responceStatusMessage,
     responseDate,
-    responceHeaders
+    responceHeaders,
+    responseBody
 ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?);
+
+updateResponce:
+UPDATE HttpRequests SET
+    responceStatusCode = ?,
+    responceStatusMessage = ?,
+    responseDate = ?,
+    responceHeaders = ?,
+    responseBody = ?
+WHERE id = ?;
 
 selectItems:
 SELECT * FROM HttpRequests ORDER BY requestDate DESC LIMIT ? OFFSET ?;
 
 
 selectAll:
-SELECT * FROM HttpRequests;
+SELECT * FROM HttpRequests ORDER BY requestDate DESC;
+
+lastId:
+SELECT MAX(id) FROM HttpRequests;
+
+clear:
+DELETE FROM HttpRequests;
