@@ -1,0 +1,39 @@
+CREATE TABLE HttpRequests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    body TEXT NOT NULL,
+    requestDate INTEGER NOT NULL,
+    requestMethod TEXT NOT NULL,
+    url TEXT NOT NULL,
+    host TEXT NOT NULL,
+    path TEXT NOT NULL,
+    requestHeaders TEXT NOT NULL,
+    requestBody TEXT NOT NULL,
+
+    responceStatusCode INTEGER,
+    responceStatusMessage TEXT,
+    responseDate INTEGER,
+    responceHeaders TEXT
+);
+
+upsertItem:
+INSERT INTO HttpRequests (
+    body,
+    requestDate,
+    requestMethod,
+    url,
+    host,
+    path,
+    requestHeaders,
+    requestBody,
+    responceStatusCode,
+    responceStatusMessage,
+    responseDate,
+    responceHeaders
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?);
+
+selectItems:
+SELECT * FROM HttpRequests ORDER BY requestDate DESC LIMIT ? OFFSET ?;
+
+
+selectAll:
+SELECT * FROM HttpRequests;
