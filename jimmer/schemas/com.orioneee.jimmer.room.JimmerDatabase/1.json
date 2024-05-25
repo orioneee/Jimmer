@@ -1,0 +1,98 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "e5f31a7408cf35ce850c072762e6b8e4",
+    "entities": [
+      {
+        "tableName": "HttpRequest",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `requestDate` INTEGER NOT NULL, `requestMethod` TEXT NOT NULL, `url` TEXT NOT NULL, `host` TEXT NOT NULL, `path` TEXT NOT NULL, `requestHeaders` TEXT NOT NULL, `requestBody` TEXT NOT NULL, `responceStatusCode` INTEGER, `responceStatusMessage` TEXT, `responseDate` INTEGER, `responceHeaders` TEXT, `responceBody` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestDate",
+            "columnName": "requestDate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestMethod",
+            "columnName": "requestMethod",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "host",
+            "columnName": "host",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "path",
+            "columnName": "path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestHeaders",
+            "columnName": "requestHeaders",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestBody",
+            "columnName": "requestBody",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "responceStatusCode",
+            "columnName": "responceStatusCode",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "responceStatusMessage",
+            "columnName": "responceStatusMessage",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "responseDate",
+            "columnName": "responseDate",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "responceHeaders",
+            "columnName": "responceHeaders",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "responceBody",
+            "columnName": "responceBody",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e5f31a7408cf35ce850c072762e6b8e4')"
+    ]
+  }
+}

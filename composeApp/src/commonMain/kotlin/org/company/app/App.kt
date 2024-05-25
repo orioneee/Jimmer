@@ -1,112 +1,40 @@
 package org.company.app
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import app.cash.sqldelight.Query.Listener
-import com.orioneee.jimmer.HttpRequest
-import com.orioneee.jimmer.HttpRequestRepo
-import com.orioneee.jimmer.db.JimmerDatabase
-import com.orioneee.jimmer.provideDbDriver
 import installJimmerInterceptor
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.request.url
+import io.ktor.client.request.*
 import io.ktor.client.statement.bodyAsText
+import io.ktor.utils.io.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import org.company.app.theme.AppTheme
 
-@Composable
-fun DisplayTookTime(request: HttpRequest) {
-    if (request.tookTime != null) {
-        Text("${request.tookTime} ms")
-    } else {
-        var took by remember { mutableStateOf(0L) }
-        LaunchedEffect(request.requestDate) {
-            while (true) {
-                took = Clock.System.now().toEpochMilliseconds() - request.requestDate
-                delay(20)
-            }
-        }
-        Text("$took ms")
-    }
-}
 
+@OptIn(InternalAPI::class)
 @Composable
 internal fun App() = AppTheme {
-    val database = remember { JimmerDatabase(provideDbDriver()) }
-    val repo = HttpRequestRepo(database)
-    val state by HttpRequestRepo.allRequests.collectAsState()
     val client = HttpClient()
     client.installJimmerInterceptor()
     val scope = CoroutineScope(Dispatchers.Default)
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row {
-            Button(
-                onClick = {
-                    scope.launch {
-                        val res = client.get {
-                            url("https://catfact.ninja/fact")
-                        }
-                        val body = res.bodyAsText()
-                        println(body)
+    Column {
+        Button(
+            onClick = {
+                scope.launch {
+                    client.post {
+                        url("https://catfact.ninja/fact")
+                        body = "{\"session\":\"89q2babuud7ilil54tfg8bu412\",\"id\":\"16545\",\"u_name\":\"Перепелюк Данило Павлович\",\"u_login\":\"01-22-050\",\"num_markbook\":\"01-22-156\",\"gr_id\":\"8722\",\"gr_name\":\"1АКІТ-22б\",\"course_num\":2,\"spring\":1,\"sem_num\":4,\"d_id\":\"206\",\"d_name\":\"Факультет інтелектуальних інформаційних технологій та автоматизації\",\"email\":\"\",\"dob\":null,\"photo_url\":\"https://iq.vntu.edu.ua/b06175/getfile.php?stud_id=16545\",\"spec_id\":\"4682\",\"f_id\":\"206\",\"iq_sid\":\"89q2babuud7ilil54tfg8bu412\"}"
+                    }.let {
+                        println(it.bodyAsText())
                     }
                 }
-            ) {
-                Text("Send Request")
             }
-            Button(
-                onClick = {
-                    scope.launch {
-                        repo.clear()
-                    }
-                }
-            ) {
-                Text("Clear")
-            }
-        }
-        state.forEach {
-            ListItem(
-                headlineContent = {
-                    Text(it.requestMethod.uppercase() + " " + it.path)
-                },
-                leadingContent = {
-                    Text(it.responceStatusCode.toString())
-                },
-                supportingContent = {
-                    Column {
-                        Text(it.host)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(it.sendedAt)
-                            DisplayTookTime(it)
-                            Text("${it.bodySizeInKb} kb")
-                        }
-                    }
-                },
-            )
-            HorizontalDivider()
+        ) {
+            Text("Send Request")
         }
     }
 }

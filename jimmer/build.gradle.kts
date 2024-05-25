@@ -5,16 +5,15 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose)
-    alias(libs.plugins.sqlDelight)
+    alias(libs.plugins.room)
+    kotlin("plugin.serialization")
+    id("app.cash.sqldelight") version "2.0.0"
 }
 
 kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     targetHierarchy.default()
     jvm()
-    js {
-        browser()
-    }
     androidTarget {
         publishLibraryVariants("release")
         compilations.all {
@@ -33,8 +32,10 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.ktor.core)
-            implementation(libs.coroutines.extensions)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.bundles.room)
+            implementation(libs.navigationCompose)
+            implementation (libs.kotlinx.serialization.json)
 
         }
         androidMain.dependencies {
@@ -42,20 +43,17 @@ kotlin {
             implementation(libs.androidx.activityCompose)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.sqlDelight.driver.android)
+
+            implementation("app.cash.sqldelight:android-driver:2.0.2")
+
         }
 
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.sqlDelight.driver.sqlite)
-        }
 
-        jsMain.dependencies {
-            implementation(compose.html.core)
-            implementation(libs.ktor.client.js)
-            implementation(libs.sqlDelight.driver.js)
+            implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
         }
 
     }
@@ -68,7 +66,6 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
 }
-
 
 sqldelight {
     databases {

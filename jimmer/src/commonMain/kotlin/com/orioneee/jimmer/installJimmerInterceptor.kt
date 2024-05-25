@@ -1,10 +1,6 @@
-import androidx.compose.runtime.collectAsState
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.db.SqlDriver
-import com.orioneee.jimmer.HttpRequest
-import com.orioneee.jimmer.HttpRequestRepo
-import com.orioneee.jimmer.db.JimmerDatabase
-import com.orioneee.jimmer.provideDbDriver
+import room.HttpRequest
+import room.HttpRequestRepo
+import room.JimmerDatabase
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.SaveBodyPlugin
@@ -14,19 +10,21 @@ import io.ktor.http.*
 import io.ktor.util.toMap
 import kotlinx.datetime.Clock
 
-fun getDataBase(driver: SqlDriver) = JimmerDatabase(driver)
 
 fun HttpClient.installJimmerInterceptor() {
-    val driver = provideDbDriver()
-    val database = getDataBase(driver)
-    val repositoty = HttpRequestRepo(database)
+    val repositoty = HttpRequestRepo(JimmerDatabase.getDataBase())
     plugin(SaveBodyPlugin)
     plugin(HttpSend).intercept { request ->
         try {
             val url = request.url.toString()
             val requestMethod = request.method.value
-            val requestBody = request.body
-            println("Request: $requestMethod $url body size: ${requestBody.toString().length}")
+            val buildet = request.build()
+            val bode = buildet.body
+            val requestBody = bode.toString() ?: ""
+            println("Body: $requestBody type: ${request.bodyType}")
+            val requestHeaders = request.headers.build().toMap().map {
+                "${it.key}: ${it.value.joinToString(", ")}"
+            }.joinToString("\n")
             val time = Clock.System.now().toEpochMilliseconds()
             val httpRequest = HttpRequest(
                 requestDate = time,
@@ -34,7 +32,7 @@ fun HttpClient.installJimmerInterceptor() {
                 url = url,
                 host = request.url.host,
                 path = request.url.encodedPath,
-                requestHeaders = request.headers.toString(),
+                requestHeaders = requestHeaders,
                 requestBody = requestBody.toString(),
 
                 responceStatusCode = null,

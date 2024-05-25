@@ -37,10 +37,10 @@ kotlin {
 
     jvm()
 
-    js {
+    /*js {
         browser()
         binaries.executable()
-    }
+    }*/
 
     sourceSets {
         all {
@@ -56,6 +56,7 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
+
 
             implementation(libs.ktor.core)
 
@@ -82,10 +83,10 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
 
-        jsMain.dependencies {
+        /*jsMain.dependencies {
             implementation(compose.html.core)
             implementation(libs.ktor.client.js)
-        }
+        }*/
 
     }
 }

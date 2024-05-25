@@ -2,6 +2,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.orioneee.jimmer.JimmerContent
 import java.awt.Dimension
 import org.company.app.App
 
@@ -13,5 +14,13 @@ fun main() = application {
     ) {
         window.minimumSize = Dimension(350, 600)
         App()
+    }
+    Window(
+        title = "JImmer",
+        state = rememberWindowState(width = 800.dp, height = 600.dp),
+        onCloseRequest = ::exitApplication,
+    ) {
+        window.minimumSize = Dimension(350, 600)
+        JimmerContent()
     }
 }

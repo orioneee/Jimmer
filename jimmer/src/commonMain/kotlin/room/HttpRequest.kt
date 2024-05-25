@@ -1,14 +1,18 @@
-package com.orioneee.jimmer
+package room
 
-import com.orioneee.jimmer.db.HttpRequests
-import kotlinx.datetime.Clock
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.PrimaryKey
 import kotlinx.datetime.Instant.Companion.fromEpochMilliseconds
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 
+@Entity
 data class HttpRequest(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
     val requestDate: Long,
     val requestMethod: String,
     val url: String,
@@ -22,9 +26,18 @@ data class HttpRequest(
     val responseDate: Long?,
     val responceHeaders: String?,
     val responceBody: String?
-)
-{
+) {
+
+    @Ignore
+    val title: String = "$requestMethod $url"
+    @Ignore
+    val isSucces: Boolean = responceStatusCode?.let { it in 200..299 } ?: false
+    @Ignore
+    val isFinnished: Boolean = responceStatusCode != null
+
+    @Ignore
     val tookTime: Long? = responseDate?.minus(requestDate)
+    @Ignore
     val bodySizeInKb: Double = responceBody?.length?.div(1024.0) ?: 0.0
     @OptIn(FormatStringsInDatetimeFormats::class)
     val sendedAt: String
@@ -35,24 +48,4 @@ data class HttpRequest(
             }
             return date.format(format)
         }
-
-
-    companion object{
-        fun from(res: HttpRequests): HttpRequest {
-            return HttpRequest(
-                requestDate = res.requestDate,
-                requestMethod = res.requestMethod,
-                url = res.url,
-                host = res.host,
-                path = res.path,
-                requestHeaders = res.requestHeaders,
-                requestBody = res.requestBody,
-                responceStatusCode = res.responceStatusCode,
-                responceStatusMessage = res.responceStatusMessage,
-                responseDate = res.responseDate,
-                responceHeaders = res.responceHeaders,
-                responceBody = res.responseBody
-            )
-        }
-    }
 }
