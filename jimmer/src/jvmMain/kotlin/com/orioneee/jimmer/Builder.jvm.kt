@@ -1,13 +1,15 @@
 package com.orioneee.jimmer
 
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import room.JimmerDatabase
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.orioneee.jimmer.db.JimmerDatabase
 import java.io.File
 
-actual fun getDataBaseBuilder(): RoomDatabase.Builder<JimmerDatabase> {
-    val dbFile = File(System.getProperty("java.io.tmpdir"), "my_room.db")
-    return Room.databaseBuilder<JimmerDatabase>(
-        name = dbFile.absolutePath,
-    )
+actual fun createDriver(): SqlDriver {
+    val driver = JdbcSqliteDriver(url = "jdbc:sqlite:jimmer.db")
+    if (!File("jimmer.db").exists())  // check if database alread created or not
+    {
+        JimmerDatabase.Schema.create(driver)
+    }
+    return driver
 }

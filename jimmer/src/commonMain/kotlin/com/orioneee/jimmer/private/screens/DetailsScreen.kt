@@ -18,23 +18,25 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.navigation.NavHostController
+import com.orioneee.jimmer.Builder
+import com.orioneee.jimmer.db.HttpRequests
 import com.orioneee.jimmer.private.ScreenWithTopAppBar
 import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import room.HttpRequest
-import room.HttpRequestRepo
-import room.JimmerDatabase
+import room.HttpRequestRepositoty
+import room.title
+import room.toState
 
 @Composable
 fun DisplayBody(body: String) {
     println("Body: $body")
-    if(body.isEmpty()){
+    if (body.isEmpty()) {
         Text(text = "Empty Body")
         return
     }
-    val json = Json{
+    val json = Json {
         prettyPrint = true
     }
     val bodyJson = remember { json.parseToJsonElement(body) }
@@ -46,7 +48,7 @@ fun DisplayBody(body: String) {
 }
 
 @Composable
-internal fun RequestDetails(request: HttpRequest) {
+internal fun RequestDetails(request: HttpRequests) {
     LazyColumn {
         items(request.requestHeaders.split("\n")) { header ->
             Text(text = header)
@@ -58,7 +60,7 @@ internal fun RequestDetails(request: HttpRequest) {
 }
 
 @Composable
-internal fun ResponceDetail(request: HttpRequest) {
+internal fun ResponceDetail(request: HttpRequests) {
     Box {
         Text(text = "Responce Details")
     }
@@ -134,8 +136,8 @@ private fun Modifier.pagerTabIndicatorOffset(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DetailsScreen(id: Long, navHostController: NavHostController) {
-    val repo = remember { HttpRequestRepo(JimmerDatabase.getDataBase()) }
-    val request by repo.getRequestById(id).collectAsState(null)
+    val repo = remember { HttpRequestRepositoty(Builder.getDataBase()) }
+    val request by repo.getById(id).toState()
     val pager = rememberPagerState(pageCount = { 2 }, initialPage = 0)
     val scope = rememberCoroutineScope()
     ScreenWithTopAppBar(

@@ -2,7 +2,6 @@ package com.orioneee.jimmer.room
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import room.JimmerDatabase
 import java.util.concurrent.Executors
 
 lateinit var application: android.app.Application

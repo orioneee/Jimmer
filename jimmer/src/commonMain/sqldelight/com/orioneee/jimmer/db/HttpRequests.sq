@@ -1,0 +1,68 @@
+CREATE TABLE HttpRequests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    requestDate INTEGER NOT NULL,
+    requestMethod TEXT NOT NULL,
+    url TEXT NOT NULL,
+    host TEXT NOT NULL,
+    path TEXT NOT NULL,
+    requestHeaders TEXT NOT NULL,
+    requestBody TEXT NOT NULL,
+
+    responseStatusCode INTEGER,
+    responseStatusMessage TEXT,
+    responseDate INTEGER,
+    responseHeaders TEXT,
+    responseBody TEXT
+);
+
+selectAll:
+SELECT * FROM HttpRequests
+ORDER BY requestDate DESC;
+
+upsertRequest:
+INSERT OR REPLACE INTO HttpRequests (
+    requestDate,
+    requestMethod,
+    url,
+    host,
+    path,
+    requestHeaders,
+    requestBody,
+    responseStatusCode,
+    responseStatusMessage,
+    responseDate,
+    responseHeaders,
+    responseBody
+) VALUES (
+?,
+?,
+?, ?,
+?,
+?,
+?,
+?,
+?,
+?,
+?,
+?);
+
+
+
+updateResponseFields:
+UPDATE HttpRequests
+SET responseStatusCode = ?,
+    responseStatusMessage = ?,
+    responseDate = ?,
+    responseHeaders = ?,
+    responseBody = ?
+WHERE id = ?;
+
+clearRequests:
+DELETE FROM HttpRequests;
+
+selectById:
+SELECT * FROM HttpRequests
+WHERE id = ?;
+
+selectLastInsertRowId:
+SELECT last_insert_rowid() AS id;

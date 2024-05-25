@@ -5,15 +5,11 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose)
-    alias(libs.plugins.room)
     kotlin("plugin.serialization")
-    id("app.cash.sqldelight") version "2.0.0"
+    id("app.cash.sqldelight") version "2.0.2"
 }
 
 kotlin {
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    targetHierarchy.default()
-    jvm()
     androidTarget {
         publishLibraryVariants("release")
         compilations.all {
@@ -22,7 +18,7 @@ kotlin {
             }
         }
     }
-
+    jvm()
     sourceSets {
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -33,9 +29,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.ktor.core)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.bundles.room)
             implementation(libs.navigationCompose)
             implementation (libs.kotlinx.serialization.json)
+
+            implementation("app.cash.sqldelight:coroutines-extensions:2.0.0-alpha05")
 
         }
         androidMain.dependencies {
@@ -52,8 +49,8 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
-
             implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
+
         }
 
     }
@@ -74,3 +71,4 @@ sqldelight {
         }
     }
 }
+

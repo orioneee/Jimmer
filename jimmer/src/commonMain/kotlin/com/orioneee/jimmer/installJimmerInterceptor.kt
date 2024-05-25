@@ -1,6 +1,5 @@
-import room.HttpRequest
-import room.HttpRequestRepo
-import room.JimmerDatabase
+import com.orioneee.jimmer.Builder
+import com.orioneee.jimmer.db.HttpRequests
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.SaveBodyPlugin
@@ -9,10 +8,11 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.*
 import io.ktor.util.toMap
 import kotlinx.datetime.Clock
+import room.HttpRequestRepositoty
 
 
 fun HttpClient.installJimmerInterceptor() {
-    val repositoty = HttpRequestRepo(JimmerDatabase.getDataBase())
+    val repositoty = HttpRequestRepositoty(Builder.getDataBase())
     plugin(SaveBodyPlugin)
     plugin(HttpSend).intercept { request ->
         try {
@@ -26,7 +26,7 @@ fun HttpClient.installJimmerInterceptor() {
                 "${it.key}: ${it.value.joinToString(", ")}"
             }.joinToString("\n")
             val time = Clock.System.now().toEpochMilliseconds()
-            val httpRequest = HttpRequest(
+            val httpRequest = HttpRequests(
                 requestDate = time,
                 requestMethod = requestMethod,
                 url = url,
@@ -34,28 +34,28 @@ fun HttpClient.installJimmerInterceptor() {
                 path = request.url.encodedPath,
                 requestHeaders = requestHeaders,
                 requestBody = requestBody.toString(),
-
-                responceStatusCode = null,
-                responceStatusMessage = null,
+                responseStatusCode = null,
+                responseStatusMessage = null,
                 responseDate = null,
-                responceHeaders = null,
-                responceBody = null
+                responseHeaders = null,
+                responseBody = null,
+                id = 0
             )
-            val id = repositoty.insert(httpRequest)
+            val id = repositoty.upsert(httpRequest)
             println("Inserted id: $id")
             val response = execute(request)
             val responseBody = response.response.bodyAsText()
             val responseTime = Clock.System.now().toEpochMilliseconds()
-            id?.let {
+            id.let {
                 repositoty.updateResponce(
                     statusCode = response.response.status.value.toLong(),
                     statusMessage = response.response.status.description,
                     responseDate = responseTime,
-                    responceHeaders = response.response.headers.toMap().map {
+                    headers = response.response.headers.toMap().map {
                         "${it.key}: ${it.value.joinToString(", ")}"
                     }.joinToString("\n"),
-                    responceBody = responseBody,
-                    insertedId = it
+                    body = responseBody,
+                    id = it
                 )
             }
             response

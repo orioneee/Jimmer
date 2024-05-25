@@ -1,6 +1,14 @@
 package com.orioneee.jimmer
 
-import androidx.room.RoomDatabase
-import room.JimmerDatabase
+import app.cash.sqldelight.db.SqlDriver
+import com.orioneee.jimmer.db.JimmerDatabase
 
-expect fun getDataBaseBuilder(): RoomDatabase.Builder<JimmerDatabase>
+expect fun createDriver(): SqlDriver
+
+object Builder {
+    private val instance: JimmerDatabase? = null
+
+    fun getDataBase(): JimmerDatabase {
+        return instance ?: JimmerDatabase(createDriver())
+    }
+}

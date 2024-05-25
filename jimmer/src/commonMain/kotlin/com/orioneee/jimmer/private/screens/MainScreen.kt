@@ -12,19 +12,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.orioneee.jimmer.Builder
+import com.orioneee.jimmer.db.HttpRequests
 import com.orioneee.jimmer.private.ScreenWithTopAppBar
 import com.orioneee.jimmer.private.navigation.Routes
-import room.HttpRequest
-import room.HttpRequestRepo
-import room.JimmerDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import room.*
 
 @Composable
-internal fun DisplayTookTime(request: HttpRequest) {
+internal fun DisplayTookTime(request: HttpRequests) {
     if (request.tookTime != null) {
         Text("${request.tookTime} ms")
     } else {
@@ -41,9 +41,8 @@ internal fun DisplayTookTime(request: HttpRequest) {
 
 @Composable
 internal fun JimmerScreen(navHostController: NavHostController) {
-    val database = remember { JimmerDatabase.getDataBase() }
-    val repo = HttpRequestRepo(database)
-    val state by repo.getAllRequests().collectAsState(emptyList())
+    val repo = remember {  HttpRequestRepositoty(Builder.getDataBase()) }
+    val state = repo.getAll().collectAsState(null).value
     val scope = CoroutineScope(Dispatchers.IO)
     ScreenWithTopAppBar(
         title = "Jimmer",
@@ -69,7 +68,7 @@ internal fun JimmerScreen(navHostController: NavHostController) {
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            state.forEach {
+            state?.forEach {
                 ListItem(
                     modifier = Modifier.clickable {
                         navHostController.navigate(Routes.DeatilScreen.route + "/${it.id}")
@@ -78,7 +77,7 @@ internal fun JimmerScreen(navHostController: NavHostController) {
                         Text(it.requestMethod.uppercase() + " " + it.path)
                     },
                     leadingContent = {
-                        Text(it.responceStatusCode.toString())
+                        Text(it.responseStatusCode?.toString() ?: "...")
                     },
                     supportingContent = {
                         Column {
@@ -87,9 +86,9 @@ internal fun JimmerScreen(navHostController: NavHostController) {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(it.sendedAt)
+                                Text(it.sendetAt)
                                 DisplayTookTime(it)
-                                Text("${it.bodySizeInKb} kb")
+                                Text("${it.bodySizeInBytes} bytes")
                             }
                         }
                     },

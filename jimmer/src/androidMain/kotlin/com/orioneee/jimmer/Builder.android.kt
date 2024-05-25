@@ -1,8 +1,10 @@
 package com.orioneee.jimmer
 
 import androidx.room.RoomDatabase
-import room.JimmerDatabase
+import app.cash.sqldelight.db.SqlDriver
 
-actual fun getDataBaseBuilder(): RoomDatabase.Builder<JimmerDatabase> {
-    TODO("Not yet implemented")
+
+
+actual fun createDriver(): SqlDriver {
+    JdbcSqliteDriver("jdbc:sqlite:test.db")
 }
