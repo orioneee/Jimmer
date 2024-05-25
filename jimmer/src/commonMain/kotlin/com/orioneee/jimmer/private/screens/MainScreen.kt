@@ -1,11 +1,14 @@
 package com.orioneee.jimmer.private.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -78,18 +81,27 @@ internal fun JimmerScreen(navHostController: NavHostController) {
                         Text(it.requestMethod.uppercase() + " " + it.path)
                     },
                     leadingContent = {
-                        Text(it.responceStatusCode.toString())
+                        Text(it.responceStatusCode?.toString() ?: "...")
                     },
                     supportingContent = {
                         Column {
                             Text(it.host)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(it.sendedAt)
-                                DisplayTookTime(it)
-                                Text("${it.bodySizeInKb} kb")
+                            AnimatedContent(it) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(it.sendedAt)
+                                    DisplayTookTime(it)
+                                    if (it.isFinnished) {
+                                        Text(it.getSize())
+                                        if (it.isSucces) {
+                                            Icon(Icons.Outlined.Check, contentDescription = "Success")
+                                        } else {
+                                            Icon(Icons.Outlined.Warning, contentDescription = "Error")
+                                        }
+                                    }
+                                }
                             }
                         }
                     },

@@ -30,15 +30,30 @@ data class HttpRequest(
 
     @Ignore
     val title: String = "$requestMethod $url"
+
     @Ignore
     val isSucces: Boolean = responceStatusCode?.let { it in 200..299 } ?: false
+
     @Ignore
     val isFinnished: Boolean = responceStatusCode != null
 
     @Ignore
     val tookTime: Long? = responseDate?.minus(requestDate)
+
     @Ignore
-    val bodySizeInKb: Double = responceBody?.length?.div(1024.0) ?: 0.0
+    val bodySizeInBytes = responceBody?.length
+
+    fun getSize(): String {
+        if (bodySizeInBytes == null) return "0 Bytes"
+        val size = bodySizeInBytes
+        if (size <= 0) return "0 Bytes"
+        val units = arrayOf("Bytes", "KB", "MB", "GB", "TB")
+        val digitGroups = (Math.log10(size.toDouble()) / Math.log10(1024.0)).toInt()
+        return String.format("%.1f %s", size / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups]).let {
+            if(it.endsWith(".0")) it.replace(".0", "") else it
+        }
+    }
+
     @OptIn(FormatStringsInDatetimeFormats::class)
     val sendedAt: String
         get() {

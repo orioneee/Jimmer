@@ -7,7 +7,8 @@ plugins {
     alias(libs.plugins.compose)
     alias(libs.plugins.room)
     kotlin("plugin.serialization")
-    id("app.cash.sqldelight") version "2.0.0"
+    id("com.google.devtools.ksp")
+
 }
 
 kotlin {
@@ -44,7 +45,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
 
-            implementation("app.cash.sqldelight:android-driver:2.0.2")
 
         }
 
@@ -53,7 +53,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
 
-            implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
         }
 
     }
@@ -67,10 +66,9 @@ android {
     }
 }
 
-sqldelight {
-    databases {
-        create("JimmerDatabase") {
-            packageName.set("com.orioneee.jimmer.db")
-        }
-    }
+dependencies{
+    ksp(libs.androidx.room.compiler)
+}
+room {
+    schemaDirectory("$projectDir/schemas")
 }

@@ -8,6 +8,7 @@ import installJimmerInterceptor
 import io.ktor.client.HttpClient
 import io.ktor.client.request.*
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.content.*
 import io.ktor.utils.io.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +27,8 @@ internal fun App() = AppTheme {
             onClick = {
                 scope.launch {
                     client.post {
-                        url("https://catfact.ninja/fact")
-                        body = "{\"session\":\"89q2babuud7ilil54tfg8bu412\",\"id\":\"16545\",\"u_name\":\"Перепелюк Данило Павлович\",\"u_login\":\"01-22-050\",\"num_markbook\":\"01-22-156\",\"gr_id\":\"8722\",\"gr_name\":\"1АКІТ-22б\",\"course_num\":2,\"spring\":1,\"sem_num\":4,\"d_id\":\"206\",\"d_name\":\"Факультет інтелектуальних інформаційних технологій та автоматизації\",\"email\":\"\",\"dob\":null,\"photo_url\":\"https://iq.vntu.edu.ua/b06175/getfile.php?stud_id=16545\",\"spec_id\":\"4682\",\"f_id\":\"206\",\"iq_sid\":\"89q2babuud7ilil54tfg8bu412\"}"
+                        url("https://orioneeeserver.onrender.com/api/awards/")
+                        body = ByteArrayContent("{'name': 'test'}".toByteArray())
                     }.let {
                         println(it.bodyAsText())
                     }
