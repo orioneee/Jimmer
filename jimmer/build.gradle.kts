@@ -37,7 +37,7 @@ kotlin {
             implementation(libs.bundles.room)
             implementation(libs.navigationCompose)
             implementation (libs.kotlinx.serialization.json)
-
+            implementation("com.squareup.okhttp3:okhttp:4.12.0")
         }
         androidMain.dependencies {
             implementation(compose.uiTooling)

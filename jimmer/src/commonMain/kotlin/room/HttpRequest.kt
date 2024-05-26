@@ -9,6 +9,37 @@ import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 
+
+sealed class BodyType {
+    data object ByteArrayContent : BodyType()
+    data object NoContent : BodyType()
+    data object ProtocolUpgrade : BodyType()
+    data object ReadChannelContent : BodyType()
+    data object WriteChannelContent : BodyType()
+
+    override fun toString(): String {
+        return when(this){
+            ByteArrayContent -> "ByteArrayContent"
+            NoContent -> "NoContent"
+            ProtocolUpgrade -> "ProtocolUpgrade"
+            ReadChannelContent -> "ReadChannelContent"
+            WriteChannelContent -> "WriteChannelContent"
+        }
+    }
+
+    companion object{
+        fun fromString(string: String): BodyType = when(string){
+            "ByteArrayContent" -> ByteArrayContent
+            "NoContent" -> NoContent
+            "ProtocolUpgrade" -> ProtocolUpgrade
+            "ReadChannelContent" -> ReadChannelContent
+            "WriteChannelContent" -> WriteChannelContent
+            else -> throw IllegalArgumentException("Unknown BodyType: $string")
+        }
+    }
+
+}
+
 @Entity
 data class HttpRequest(
     @PrimaryKey(autoGenerate = true)
@@ -20,32 +51,40 @@ data class HttpRequest(
     val path: String,
     val requestHeaders: String,
     val requestBody: String,
+    val requestBodyType: BodyType,
 
     val responceStatusCode: Long?,
-    val responceStatusMessage: String?,
     val responseDate: Long?,
     val responceHeaders: String?,
     val responceBody: String?
 ) {
 
-    @Ignore
-    val title: String = "$requestMethod $url"
+    @get:Ignore
+    val responceStatusMessage: String?
+        get() = mapStatusCodeToMessage.getOrDefault(responceStatusCode, null)
 
-    @Ignore
-    val isSucces: Boolean = responceStatusCode?.let { it in 200..299 } ?: false
+    @get:Ignore
+    val title: String
+        get() = "$requestMethod $path"
 
-    @Ignore
-    val isFinnished: Boolean = responceStatusCode != null
+    @get:Ignore
+    val isSucces: Boolean
+        get() = responceStatusCode != null && responceStatusCode in 200..299
 
-    @Ignore
-    val tookTime: Long? = responseDate?.minus(requestDate)
+    @get:Ignore
+    val isFinnished: Boolean
+        get() = responceStatusCode != null
 
-    @Ignore
-    val bodySizeInBytes = responceBody?.length
+    @get:Ignore
+    val tookTime: Long?
+        get() =  responseDate?.minus(requestDate)
+
+    @get:Ignore
+    val bodySizeInBytes
+        get() = responceBody?.toByteArray()?.size
 
     fun getSize(): String {
-        if (bodySizeInBytes == null) return "0 Bytes"
-        val size = bodySizeInBytes
+        val size = bodySizeInBytes ?: return "0 Bytes"
         if (size <= 0) return "0 Bytes"
         val units = arrayOf("Bytes", "KB", "MB", "GB", "TB")
         val digitGroups = (Math.log10(size.toDouble()) / Math.log10(1024.0)).toInt()

@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import room.BodyType
 import room.HttpRequest
 import room.HttpRequestRepo
 import room.JimmerDatabase
@@ -38,8 +40,15 @@ fun DisplayBody(body: String) {
     val json = Json {
         prettyPrint = true
     }
-    val bodyJson = remember { json.parseToJsonElement(body) }
-    val bodyFormated = remember { json.encodeToString(bodyJson) }
+
+    val bodyFormated = remember {
+        try {
+            val bodyJson = json.parseToJsonElement(body)
+            json.encodeToString(bodyJson)
+        } catch (e: Exception) {
+            body
+        }
+    }
     val split = bodyFormated.split("\n")
     split.forEach {
         Text(text = it)
@@ -56,7 +65,12 @@ internal fun RequestDetails(request: HttpRequest) {
                 Text(text = header)
             }
             item {
-                DisplayBody(request.requestBody)
+                println("Body type: ${request.requestBody}")
+                if (request.requestBodyType == BodyType.ByteArrayContent) {
+                    DisplayBody(request.requestBody)
+                } else {
+                    Text(text = "Sorry, this body type is not supported yet")
+                }
             }
         }
     }
@@ -69,7 +83,7 @@ internal fun ResponceDetail(request: HttpRequest) {
             modifier = Modifier.fillMaxSize()
         ) {
             item {
-                Text(text = "Status: ${request.responceStatusCode}")
+                Text(text = "Status: ${request.responceStatusCode}( ${request.responceStatusMessage})")
             }
             items(request.responceHeaders?.split("\n") ?: emptyList()) { header ->
                 Text(text = header)
@@ -81,154 +95,154 @@ internal fun ResponceDetail(request: HttpRequest) {
     }
 }
 
-    interface PagerStateBridge {
-        val currentPage: Int
-        val currentPageOffset: Float
+interface PagerStateBridge {
+    val currentPage: Int
+    val currentPageOffset: Float
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.pagerTabIndicatorOffset(
+    pagerState: PagerState,
+    tabPositions: List<TabPosition>,
+    pageIndexMapping: (Int) -> Int = { it },
+): Modifier {
+    val stateBridge = object : PagerStateBridge {
+        override val currentPage: Int
+            get() = pagerState.currentPage
+        override val currentPageOffset: Float
+            get() = pagerState.currentPageOffsetFraction
     }
 
-    @OptIn(ExperimentalFoundationApi::class)
-    fun Modifier.pagerTabIndicatorOffset(
-        pagerState: PagerState,
-        tabPositions: List<TabPosition>,
-        pageIndexMapping: (Int) -> Int = { it },
-    ): Modifier {
-        val stateBridge = object : PagerStateBridge {
-            override val currentPage: Int
-                get() = pagerState.currentPage
-            override val currentPageOffset: Float
-                get() = pagerState.currentPageOffsetFraction
-        }
-
-        return pagerTabIndicatorOffset(stateBridge, tabPositions, pageIndexMapping)
-    }
+    return pagerTabIndicatorOffset(stateBridge, tabPositions, pageIndexMapping)
+}
 
 
-    private fun Modifier.pagerTabIndicatorOffset(
-        pagerState: PagerStateBridge,
-        tabPositions: List<TabPosition>,
-        pageIndexMapping: (Int) -> Int = { it },
-    ): Modifier = layout { measurable, constraints ->
-        if (tabPositions.isEmpty()) {
-            // If there are no pages, nothing to show
-            layout(constraints.maxWidth, 0) {}
+private fun Modifier.pagerTabIndicatorOffset(
+    pagerState: PagerStateBridge,
+    tabPositions: List<TabPosition>,
+    pageIndexMapping: (Int) -> Int = { it },
+): Modifier = layout { measurable, constraints ->
+    if (tabPositions.isEmpty()) {
+        // If there are no pages, nothing to show
+        layout(constraints.maxWidth, 0) {}
+    } else {
+        val currentPage = minOf(tabPositions.lastIndex, pageIndexMapping(pagerState.currentPage))
+        val currentTab = tabPositions[currentPage]
+        val previousTab = tabPositions.getOrNull(currentPage - 1)
+        val nextTab = tabPositions.getOrNull(currentPage + 1)
+        val fraction = pagerState.currentPageOffset
+        val indicatorWidth = if (fraction > 0 && nextTab != null) {
+            lerp(currentTab.width, nextTab.width, fraction).roundToPx()
+        } else if (fraction < 0 && previousTab != null) {
+            lerp(currentTab.width, previousTab.width, -fraction).roundToPx()
         } else {
-            val currentPage = minOf(tabPositions.lastIndex, pageIndexMapping(pagerState.currentPage))
-            val currentTab = tabPositions[currentPage]
-            val previousTab = tabPositions.getOrNull(currentPage - 1)
-            val nextTab = tabPositions.getOrNull(currentPage + 1)
-            val fraction = pagerState.currentPageOffset
-            val indicatorWidth = if (fraction > 0 && nextTab != null) {
-                lerp(currentTab.width, nextTab.width, fraction).roundToPx()
-            } else if (fraction < 0 && previousTab != null) {
-                lerp(currentTab.width, previousTab.width, -fraction).roundToPx()
-            } else {
-                currentTab.width.roundToPx()
-            }
-            val indicatorOffset = if (fraction > 0 && nextTab != null) {
-                lerp(currentTab.left, nextTab.left, fraction).roundToPx()
-            } else if (fraction < 0 && previousTab != null) {
-                lerp(currentTab.left, previousTab.left, -fraction).roundToPx()
-            } else {
-                currentTab.left.roundToPx()
-            }
-            val placeable = measurable.measure(
-                Constraints(
-                    minWidth = indicatorWidth,
-                    maxWidth = indicatorWidth,
-                    minHeight = 0,
-                    maxHeight = constraints.maxHeight
-                )
+            currentTab.width.roundToPx()
+        }
+        val indicatorOffset = if (fraction > 0 && nextTab != null) {
+            lerp(currentTab.left, nextTab.left, fraction).roundToPx()
+        } else if (fraction < 0 && previousTab != null) {
+            lerp(currentTab.left, previousTab.left, -fraction).roundToPx()
+        } else {
+            currentTab.left.roundToPx()
+        }
+        val placeable = measurable.measure(
+            Constraints(
+                minWidth = indicatorWidth,
+                maxWidth = indicatorWidth,
+                minHeight = 0,
+                maxHeight = constraints.maxHeight
             )
-            layout(constraints.maxWidth, maxOf(placeable.height, constraints.minHeight)) {
-                placeable.placeRelative(
-                    indicatorOffset,
-                    maxOf(constraints.minHeight - placeable.height, 0)
-                )
-            }
+        )
+        layout(constraints.maxWidth, maxOf(placeable.height, constraints.minHeight)) {
+            placeable.placeRelative(
+                indicatorOffset,
+                maxOf(constraints.minHeight - placeable.height, 0)
+            )
         }
     }
+}
 
-    @OptIn(ExperimentalFoundationApi::class)
-    @Composable
-    fun DetailsScreen(id: Long, navHostController: NavHostController) {
-        val repo = remember { HttpRequestRepo(JimmerDatabase.getDataBase()) }
-        val request by repo.getRequestById(id).collectAsState(null)
-        val pager = rememberPagerState(pageCount = { 2 }, initialPage = 0)
-        val scope = rememberCoroutineScope()
-        ScreenWithTopAppBar(
-            title = request?.title ?: "",
-            withBackButton = true,
-            onClickBackButton = { navHostController.popBackStack() }
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DetailsScreen(id: Long, navHostController: NavHostController) {
+    val repo = remember { HttpRequestRepo(JimmerDatabase.getDataBase()) }
+    val request by repo.getRequestById(id).collectAsState(null)
+    val pager = rememberPagerState(pageCount = { 2 }, initialPage = 0)
+    val scope = rememberCoroutineScope()
+    ScreenWithTopAppBar(
+        title = request?.title ?: "",
+        withBackButton = true,
+        onClickBackButton = { navHostController.popBackStack() }
+    ) {
+        Column(
+            modifier = Modifier.padding(it).fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start
         ) {
-            Column(
-                modifier = Modifier.padding(it).fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.Start
-            ) {
-                if (request != null) {
-                    TabRow(
-                        selectedTabIndex = pager.currentPage,
-                        modifier = Modifier,
-                        indicator = {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                ),
-                                modifier = Modifier
-                                    .pagerTabIndicatorOffset(
-                                        pagerState = pager,
-                                        tabPositions = it,
-                                    )
-                                    .height(3.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                            ) {}
-                            ButtonDefaults.buttonColors()
-                        }
-                    ) {
-                        Tab(
-                            modifier = Modifier.clip(
-                                RoundedCornerShape(
-                                    topStart = 16.dp,
-                                    topEnd = 16.dp,
-                                )
+            if (request != null) {
+                TabRow(
+                    selectedTabIndex = pager.currentPage,
+                    modifier = Modifier,
+                    indicator = {
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
                             ),
-                            selectedContentColor = MaterialTheme.colorScheme.primary,
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                            selected = pager.currentPage == 0,
-                            onClick = {
-                                scope.launch {
-                                    pager.animateScrollToPage(0)
-                                }
-                            },
-                            text = { Text("Request") }
-                        )
-                        Tab(
-                            modifier = Modifier.clip(
-                                RoundedCornerShape(
-                                    topStart = 16.dp,
-                                    topEnd = 16.dp,
+                            modifier = Modifier
+                                .pagerTabIndicatorOffset(
+                                    pagerState = pager,
+                                    tabPositions = it,
                                 )
-                            ),
-                            selectedContentColor = MaterialTheme.colorScheme.primary,
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                            selected = pager.currentPage == 1,
-                            onClick = {
-                                scope.launch {
-                                    pager.animateScrollToPage(1)
-                                }
-                            },
-                            text = { Text("Responce") }
-                        )
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                        ) {}
+                        ButtonDefaults.buttonColors()
                     }
-                    HorizontalPager(state = pager) { page ->
-                        when (page) {
-                            0 -> RequestDetails(request!!)
-                            1 -> ResponceDetail(request!!)
-                        }
-                    }
-                } else {
-                    Text(text = "Request not found")
+                ) {
+                    Tab(
+                        modifier = Modifier.clip(
+                            RoundedCornerShape(
+                                topStart = 16.dp,
+                                topEnd = 16.dp,
+                            )
+                        ),
+                        selectedContentColor = MaterialTheme.colorScheme.primary,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        selected = pager.currentPage == 0,
+                        onClick = {
+                            scope.launch {
+                                pager.animateScrollToPage(0)
+                            }
+                        },
+                        text = { Text("Request") }
+                    )
+                    Tab(
+                        modifier = Modifier.clip(
+                            RoundedCornerShape(
+                                topStart = 16.dp,
+                                topEnd = 16.dp,
+                            )
+                        ),
+                        selectedContentColor = MaterialTheme.colorScheme.primary,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        selected = pager.currentPage == 1,
+                        onClick = {
+                            scope.launch {
+                                pager.animateScrollToPage(1)
+                            }
+                        },
+                        text = { Text("Responce") }
+                    )
                 }
+                HorizontalPager(state = pager) { page ->
+                    when (page) {
+                        0 -> RequestDetails(request!!)
+                        1 -> ResponceDetail(request!!)
+                    }
+                }
+            } else {
+                Text(text = "Request not found")
             }
         }
     }
+}

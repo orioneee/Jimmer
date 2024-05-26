@@ -2,14 +2,16 @@ package room
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.orioneee.jimmer.getDataBaseBuilder
 import kotlinx.coroutines.Dispatchers
 
 @Database(
     entities = [HttpRequest::class],
-    version = 1
+    version = 2
 )
+@TypeConverters(BodyTypeTypeConvertor::class)
 abstract class JimmerDatabase: RoomDatabase() {
     abstract fun getHttpRequestDao(): HttpRequestDao
     companion object{

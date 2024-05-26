@@ -11,6 +11,10 @@ import io.ktor.http.content.*
 import io.ktor.util.toMap
 import io.ktor.utils.io.core.*
 import kotlinx.datetime.Clock
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import room.BodyType
 import kotlin.text.String
 
 
@@ -22,21 +26,32 @@ fun HttpClient.installJimmerInterceptor() {
             val url = request.url.toString()
             val requestMethod = request.method.value
             val buildet = request.build()
-            var bodyData: String? = null
-            bodyData = when (buildet.body) {
+            val bodyType: BodyType
+            val bodyData: String? = when (buildet.body) {
                 is OutgoingContent.ByteArrayContent -> {
+                    bodyType = BodyType.ByteArrayContent
                     (buildet.body as? OutgoingContent.ByteArrayContent)?.bytes()?.toString(Charsets.UTF_8)
                 }
 
-                is OutgoingContent.NoContent -> null
-                is OutgoingContent.ProtocolUpgrade -> null
-                is OutgoingContent.ReadChannelContent -> {
-                    val t = (buildet.body as? OutgoingContent.ReadChannelContent)?.readFrom()
-                    val byteArray = t?.readRemaining()?.readBytes()
-                    byteArray?.toString(Charsets.UTF_8)
+                is OutgoingContent.NoContent -> {
+                    bodyType = BodyType.NoContent
+                    null
                 }
 
-                is OutgoingContent.WriteChannelContent -> null
+                is OutgoingContent.ProtocolUpgrade -> {
+                    bodyType = BodyType.ProtocolUpgrade
+                    null
+                }
+
+                is OutgoingContent.ReadChannelContent -> {
+                    bodyType = BodyType.ReadChannelContent
+                    null
+                }
+
+                is OutgoingContent.WriteChannelContent -> {
+                    bodyType = BodyType.WriteChannelContent
+                    null
+                }
             }
             println("Body: $bodyData type: ${request.bodyType}")
             val requestHeaders = request.headers.build().toMap().map {
@@ -51,9 +66,9 @@ fun HttpClient.installJimmerInterceptor() {
                 path = request.url.encodedPath,
                 requestHeaders = requestHeaders,
                 requestBody = bodyData ?: "",
+                requestBodyType = bodyType,
 
                 responceStatusCode = null,
-                responceStatusMessage = null,
                 responseDate = null,
                 responceHeaders = null,
                 responceBody = null
@@ -66,7 +81,6 @@ fun HttpClient.installJimmerInterceptor() {
             id?.let {
                 repositoty.updateResponce(
                     statusCode = response.response.status.value.toLong(),
-                    statusMessage = response.response.status.description,
                     responseDate = responseTime,
                     responceHeaders = response.response.headers.toMap().map {
                         "${it.key}: ${it.value.joinToString(", ")}"

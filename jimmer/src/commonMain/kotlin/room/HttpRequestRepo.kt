@@ -22,17 +22,15 @@ class HttpRequestRepo(
 
     suspend fun updateResponce(
         statusCode: Long,
-        statusMessage: String,
         responseDate: Long,
         responceHeaders: String,
-        responceBody: String,
+        responceBody: String?,
 
         insertedId: Long
     ) {
         dao.updateResponce(
             insertedId,
             statusCode,
-            statusMessage,
             responseDate,
             responceHeaders,
             responceBody

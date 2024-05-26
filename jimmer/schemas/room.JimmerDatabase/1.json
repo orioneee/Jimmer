@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "e5f31a7408cf35ce850c072762e6b8e4",
+    "identityHash": "41cbc3438906063bc25cec9ac3c23c7d",
     "entities": [
       {
         "tableName": "HttpRequest",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `requestDate` INTEGER NOT NULL, `requestMethod` TEXT NOT NULL, `url` TEXT NOT NULL, `host` TEXT NOT NULL, `path` TEXT NOT NULL, `requestHeaders` TEXT NOT NULL, `requestBody` TEXT NOT NULL, `responceStatusCode` INTEGER, `responceStatusMessage` TEXT, `responseDate` INTEGER, `responceHeaders` TEXT, `responceBody` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `requestDate` INTEGER NOT NULL, `requestMethod` TEXT NOT NULL, `url` TEXT NOT NULL, `host` TEXT NOT NULL, `path` TEXT NOT NULL, `requestHeaders` TEXT NOT NULL, `requestBody` TEXT NOT NULL, `requestBodyType` TEXT NOT NULL, `responceStatusCode` INTEGER, `responceStatusMessage` TEXT, `responseDate` INTEGER, `responceHeaders` TEXT, `responceBody` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -57,6 +57,12 @@
             "notNull": true
           },
           {
+            "fieldPath": "requestBodyType",
+            "columnName": "requestBodyType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
             "fieldPath": "responceStatusCode",
             "columnName": "responceStatusCode",
             "affinity": "INTEGER"
@@ -92,7 +98,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e5f31a7408cf35ce850c072762e6b8e4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '41cbc3438906063bc25cec9ac3c23c7d')"
     ]
   }
 }

@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose)
     alias(libs.plugins.android.application)
+    kotlin("plugin.serialization")
 }
 
 kotlin {
@@ -56,9 +57,11 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
-
+            implementation (libs.kotlinx.serialization.json)
 
             implementation(libs.ktor.core)
+            implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
 
             implementation(project(":jimmer"))
         }
