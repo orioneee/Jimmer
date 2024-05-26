@@ -18,24 +18,30 @@ import com.orioneee.jimmer.private.screens.JimmerScreen
 class NavClass {
     @Composable
     fun Nav(navHostController: NavHostController) {
-        MaterialTheme(
-            colorScheme = lightColorScheme(),
+        NavHost(
+            navController = navHostController,
+            startDestination = Routes.MainScreen.route,
+            exitTransition = { fadeOut(tween(300)) },
+            popEnterTransition = { fadeIn(tween(300)) },
+            enterTransition = {
+                fadeIn(tween(300)) + slideInHorizontally(
+                    initialOffsetX = { 500 },
+                    animationSpec = tween(300)
+                )
+            },
+            popExitTransition = {
+                fadeOut(tween(300)) + slideOutHorizontally(
+                    targetOffsetX = { 500 },
+                    animationSpec = tween(300)
+                )
+            },
         ) {
-            NavHost(
-                navController = navHostController,
-                startDestination = Routes.MainScreen.route,
-                exitTransition = { fadeOut(tween(300)) },
-                popEnterTransition = { fadeIn(tween(300)) },
-                enterTransition = { fadeIn(tween(300)) + slideInHorizontally(initialOffsetX = { 500 }, animationSpec = tween(300)) },
-                popExitTransition = { fadeOut(tween(300)) + slideOutHorizontally(targetOffsetX = { 500 }, animationSpec = tween(300)) },
-            ) {
-                composable(Routes.MainScreen.route) {
-                    JimmerScreen(navHostController)
-                }
-                composable(Routes.DeatilScreen.route + "/{id}") {
-                    val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0
-                    DetailsScreen(id, navHostController)
-                }
+            composable(Routes.MainScreen.route) {
+                JimmerScreen(navHostController)
+            }
+            composable(Routes.DeatilScreen.route + "/{id}") {
+                val id = it.arguments?.getString("id")?.toLongOrNull() ?: 0
+                DetailsScreen(id, navHostController)
             }
         }
     }

@@ -1,4 +1,4 @@
-package room
+package com.orioneee.jimmer.private.room
 
 import androidx.room.TypeConverter
 

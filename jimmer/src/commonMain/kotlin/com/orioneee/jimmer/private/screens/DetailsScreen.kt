@@ -25,14 +25,13 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import room.BodyType
-import room.HttpRequest
-import room.HttpRequestRepo
-import room.JimmerDatabase
+import com.orioneee.jimmer.private.room.BodyType
+import com.orioneee.jimmer.private.room.HttpRequest
+import com.orioneee.jimmer.private.room.HttpRequestRepo
+import com.orioneee.jimmer.private.room.JimmerDatabase
 
 @Composable
 fun DisplayBody(body: String) {
-    println("Body: $body")
     if (body.isEmpty()) {
         Text(text = "Empty Body")
         return
@@ -88,8 +87,14 @@ internal fun ResponceDetail(request: HttpRequest) {
             items(request.responceHeaders?.split("\n") ?: emptyList()) { header ->
                 Text(text = header)
             }
-            item {
-                DisplayBody(request.responceBody ?: "")
+            if(request.responceBody != null && request.errorMessage == null){
+                item {
+                    DisplayBody(request.responceBody)
+                }
+            } else if(request.errorMessage != null){
+                item {
+                    Text(text = request.errorMessage)
+                }
             }
         }
     }
@@ -175,7 +180,7 @@ fun DetailsScreen(id: Long, navHostController: NavHostController) {
         onClickBackButton = { navHostController.popBackStack() }
     ) {
         Column(
-            modifier = Modifier.padding(it).fillMaxSize().padding(16.dp),
+            modifier = Modifier.padding(it).fillMaxSize().padding(8.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {

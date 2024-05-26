@@ -1,4 +1,4 @@
-package room
+package com.orioneee.jimmer.private.room
 
 import androidx.room.Dao
 import androidx.room.Query
@@ -21,9 +21,19 @@ interface HttpRequestDao {
         headers: String,
         body: String?
     )
+
     @Query("DELETE FROM HttpRequest")
     suspend fun clear()
 
     @Query("SELECT * FROM HttpRequest WHERE id = :id")
     fun getById(id: Long): Flow<HttpRequest?>
+
+    @Query("SELECT * FROM HttpRequest")
+    suspend fun getAllRequests(): List<HttpRequest>
+
+    @Query("SELECT * FROM HttpRequest WHERE id = :id")
+    suspend fun getByIdNl(id: Long): HttpRequest?
+
+    @Query("UPDATE HttpRequest SET errorMessage = :errorMessage WHERE id = :id")
+    suspend fun updateError(id: Long, errorMessage: String)
 }

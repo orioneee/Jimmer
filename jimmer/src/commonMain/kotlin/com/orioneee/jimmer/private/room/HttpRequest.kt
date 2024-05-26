@@ -1,4 +1,4 @@
-package room
+package com.orioneee.jimmer.private.room
 
 import androidx.room.Entity
 import androidx.room.Ignore
@@ -53,6 +53,7 @@ data class HttpRequest(
     val requestBody: String,
     val requestBodyType: BodyType,
 
+    val errorMessage: String?,
     val responceStatusCode: Long?,
     val responseDate: Long?,
     val responceHeaders: String?,
@@ -65,15 +66,18 @@ data class HttpRequest(
 
     @get:Ignore
     val title: String
-        get() = "$requestMethod $path"
+        get() = "$requestMethod $path" + if(errorMessage != null) " - $errorMessage" else ""
+    @get:Ignore
+    val noticationTitle: String
+        get() = "${responceStatusCode?: if(errorMessage == null) "..." else ""} $title"
 
     @get:Ignore
     val isSucces: Boolean
-        get() = responceStatusCode != null && responceStatusCode in 200..299
+        get() = responceStatusCode != null && responceStatusCode in 200..299 && errorMessage != null
 
     @get:Ignore
     val isFinnished: Boolean
-        get() = responceStatusCode != null
+        get() = responceStatusCode != null || errorMessage != null
 
     @get:Ignore
     val tookTime: Long?

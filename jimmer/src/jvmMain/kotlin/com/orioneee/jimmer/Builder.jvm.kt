@@ -2,7 +2,7 @@ package com.orioneee.jimmer
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import room.JimmerDatabase
+import com.orioneee.jimmer.private.room.JimmerDatabase
 import java.io.File
 
 actual fun getDataBaseBuilder(): RoomDatabase.Builder<JimmerDatabase> {

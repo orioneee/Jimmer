@@ -1,4 +1,4 @@
-package room
+package com.orioneee.jimmer.private.room
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 
 @Database(
     entities = [HttpRequest::class],
-    version = 2
+    version = 1
 )
 @TypeConverters(BodyTypeTypeConvertor::class)
 abstract class JimmerDatabase: RoomDatabase() {

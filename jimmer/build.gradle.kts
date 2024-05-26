@@ -37,7 +37,8 @@ kotlin {
             implementation(libs.bundles.room)
             implementation(libs.navigationCompose)
             implementation (libs.kotlinx.serialization.json)
-            implementation("com.squareup.okhttp3:okhttp:4.12.0")
+            implementation(libs.okhttp)
+//            implementation(libs.permissions)
         }
         androidMain.dependencies {
             implementation(compose.uiTooling)
@@ -52,7 +53,6 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
-
         }
 
     }
