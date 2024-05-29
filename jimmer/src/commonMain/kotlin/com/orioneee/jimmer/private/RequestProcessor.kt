@@ -53,10 +53,9 @@ internal suspend fun procesKtorRequest(
                 null
             }
         }
-        println("Body: $bodyData type: ${request.bodyType}")
         val requestHeaders = request.headers.build().toMap().map {
-            "${it.key}: ${it.value.joinToString(", ")}"
-        }.joinToString("\n")
+            it.key to it.value.joinToString(", ")
+        }
         val time = Clock.System.now().toEpochMilliseconds()
         val httpRequest = HttpRequest(
             requestDate = time,
@@ -78,6 +77,7 @@ internal suspend fun procesKtorRequest(
         respId?.let {
             onRequestUpdate(httpRequest.copy(id = it))
         }
+        throw Exception("Test exception")
         val response = onExecute(request)
         val responseBody = response.response.bodyAsText()
         val responseTime = Clock.System.now().toEpochMilliseconds()
@@ -86,8 +86,8 @@ internal suspend fun procesKtorRequest(
                 statusCode = response.response.status.value.toLong(),
                 responseDate = responseTime,
                 responceHeaders = response.response.headers.toMap().map {
-                    "${it.key}: ${it.value.joinToString(", ")}"
-                }.joinToString("\n"),
+                    it.key to it.value.joinToString(", ")
+                },
                 responceBody = responseBody,
                 insertedId = it
             )
@@ -100,6 +100,7 @@ internal suspend fun procesKtorRequest(
         println("Error: ${e.message}")
         respId?.let {
             repositoty.updateErrorMessage(it, e.message ?: "Unknown error")
+            println("Error message: ${e.message ?: "Unknown error"}")
         }
         throw e
     }
@@ -112,8 +113,11 @@ internal class OkHttp3Interceptor : Interceptor {
         try {
             val original = chain.request()
             val requestMethod = original.method
-            val headers = original.headers.joinToString("\n") { "${it.first}: ${it.second}" }
-            val requestBody = original.body?.toString()
+            val headers = original.headers.map {
+                it.first to it.second
+            }
+            val buffer = okio.Buffer()
+            val requestBody = original.body?.writeTo(buffer)
             val requestBodyType = requestBody?.let { "ByteArrayContent" } ?: "NoContent"
             val time = Clock.System.now().toEpochMilliseconds()
             val httpRequest = HttpRequest(
@@ -123,7 +127,7 @@ internal class OkHttp3Interceptor : Interceptor {
                 host = original.url.host,
                 path = original.url.encodedPath,
                 requestHeaders = headers,
-                requestBody = requestBody ?: "",
+                requestBody = requestBody?.let { buffer.readUtf8() } ?: "",
                 requestBodyType = BodyType.fromString(requestBodyType),
 
                 responceStatusCode = null,
@@ -142,13 +146,12 @@ internal class OkHttp3Interceptor : Interceptor {
                 }
             }
             val response = chain.proceed(original)
-            Thread.sleep(5000)
-            throw RuntimeException("Test")
             val body = response.body?.string()
             val contentType = response.body?.contentType()
             val responceStatusCode = response.code
-            val responceHeaders =
-                response.headers.joinToString("\n") { "${it.first}: ${it.second}" }
+            val responceHeaders = response.headers.map {
+                it.first to it.second
+            }
             respId?.let {
                 runBlocking {
                     repository.updateResponce(

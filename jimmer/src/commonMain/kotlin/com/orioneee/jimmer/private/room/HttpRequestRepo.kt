@@ -28,7 +28,7 @@ class HttpRequestRepo(
     suspend fun updateResponce(
         statusCode: Long,
         responseDate: Long,
-        responceHeaders: String,
+        responceHeaders: List<Pair<String, String>>,
         responceBody: String?,
 
         insertedId: Long

@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
     entities = [HttpRequest::class],
     version = 1
 )
-@TypeConverters(BodyTypeTypeConvertor::class)
+@TypeConverters(HttpRequestConvertor::class)
 abstract class JimmerDatabase: RoomDatabase() {
     abstract fun getHttpRequestDao(): HttpRequestDao
     companion object{

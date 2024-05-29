@@ -18,7 +18,7 @@ interface HttpRequestDao {
         id: Long,
         statusCode: Long,
         responseDate: Long,
-        headers: String,
+        headers: List<Pair<String, String>>,
         body: String?
     )
 

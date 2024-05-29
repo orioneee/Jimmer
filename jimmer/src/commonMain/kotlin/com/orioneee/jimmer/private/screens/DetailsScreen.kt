@@ -14,12 +14,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.navigation.NavHostController
 import com.orioneee.jimmer.private.ScreenWithTopAppBar
+import com.orioneee.jimmer.private.SubTitle
+import com.orioneee.jimmer.private.SuccessColor
 import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -32,25 +39,52 @@ import com.orioneee.jimmer.private.room.JimmerDatabase
 
 @Composable
 fun DisplayBody(body: String) {
-    if (body.isEmpty()) {
-        Text(text = "Empty Body")
-        return
-    }
-    val json = Json {
-        prettyPrint = true
-    }
+    Card(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(8.dp)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+        ) {
+            if (body.isEmpty()) {
+                Text(text = "Empty Body")
+            } else {
+                val json = Json {
+                    prettyPrint = true
+                }
 
-    val bodyFormated = remember {
-        try {
-            val bodyJson = json.parseToJsonElement(body)
-            json.encodeToString(bodyJson)
-        } catch (e: Exception) {
-            body
+                val bodyFormated = remember {
+                    try {
+                        val bodyJson = json.parseToJsonElement(body)
+                        json.encodeToString(bodyJson)
+                    } catch (e: Exception) {
+                        body
+                    }
+                }
+                val split = bodyFormated.split("\n")
+                split.forEach {
+                    Text(text = it)
+                }
+            }
         }
     }
-    val split = bodyFormated.split("\n")
-    split.forEach {
-        Text(text = it)
+}
+
+@Composable
+fun DisplayHeaders(
+    headers: List<Pair<String, String>>,
+) {
+    headers.forEach {
+        val anotatedString = buildAnnotatedString {
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append("${it.first}: ")
+            }
+            append(it.second)
+        }
+        Text(text = anotatedString)
     }
 }
 
@@ -60,15 +94,29 @@ internal fun RequestDetails(request: HttpRequest) {
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            items(request.requestHeaders.split("\n")) { header ->
-                Text(text = header)
+            if (request.requestHeaders.isNotEmpty()) {
+                item {
+                    SubTitle("Request Headers:")
+                }
             }
             item {
-                println("Body type: ${request.requestBody}")
-                if (request.requestBodyType == BodyType.ByteArrayContent) {
-                    DisplayBody(request.requestBody)
-                } else {
-                    Text(text = "Sorry, this body type is not supported yet")
+                DisplayHeaders(request.requestHeaders)
+            }
+            if (request.requestBody.isNotEmpty()) {
+                item {
+                    SubTitle("Request Body:")
+                }
+                item {
+                    println("Body type: ${request.requestBody}")
+                    if (
+                        request.requestBodyType == BodyType.ByteArrayContent ||
+                        request.requestBodyType == BodyType.NoContent ||
+                        request.requestBody.isEmpty()
+                    ) {
+                        DisplayBody(request.requestBody)
+                    } else {
+                        Text(text = "Sorry, this body type is not supported yet")
+                    }
                 }
             }
         }
@@ -81,19 +129,50 @@ internal fun ResponceDetail(request: HttpRequest) {
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
+
+            /*item {
+                val anotatedString = buildAnnotatedString {
+                    append("Status: ")
+                    if (request.isFailedByDevice.not()) {
+                        withStyle(
+                            style = SpanStyle(
+                                fontWeight = FontWeight.Bold, color = if (
+                                    request.isSuccess
+                                ) SuccessColor else if (request.isBadRequest) MaterialTheme.colorScheme.error else Color.Unspecified
+                            )
+                        ) {
+                            append("${request.responceStatusCode}(${request.responceStatusMessage})")
+                        }
+                    } else {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("Failed: ${request.errorMessage ?: "Unknown error"}")
+                        }
+
+                    }
+                }
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = anotatedString)
+                }
+            }*/
+            if (request.requestHeaders.isNotEmpty()) {
+                item {
+                    SubTitle("Responce Headers:")
+                }
+            }
             item {
-                Text(text = "Status: ${request.responceStatusCode}( ${request.responceStatusMessage})")
+                DisplayHeaders(request.requestHeaders)
             }
-            items(request.responceHeaders?.split("\n") ?: emptyList()) { header ->
-                Text(text = header)
+            if (request.responceBody != null && request.errorMessage == null) {
+                item {
+                    SubTitle("Responce Body:")
+                }
             }
-            if(request.responceBody != null && request.errorMessage == null){
+            if (request.responceBody != null && request.errorMessage == null) {
                 item {
                     DisplayBody(request.responceBody)
-                }
-            } else if(request.errorMessage != null){
-                item {
-                    Text(text = request.errorMessage)
                 }
             }
         }
@@ -131,7 +210,8 @@ private fun Modifier.pagerTabIndicatorOffset(
         // If there are no pages, nothing to show
         layout(constraints.maxWidth, 0) {}
     } else {
-        val currentPage = minOf(tabPositions.lastIndex, pageIndexMapping(pagerState.currentPage))
+        val currentPage =
+            minOf(tabPositions.lastIndex, pageIndexMapping(pagerState.currentPage))
         val currentTab = tabPositions[currentPage]
         val previousTab = tabPositions.getOrNull(currentPage - 1)
         val nextTab = tabPositions.getOrNull(currentPage + 1)

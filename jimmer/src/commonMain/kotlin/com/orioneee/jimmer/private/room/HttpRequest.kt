@@ -49,7 +49,7 @@ data class HttpRequest(
     val url: String,
     val host: String,
     val path: String,
-    val requestHeaders: String,
+    val requestHeaders: List<Pair<String, String>>,
     val requestBody: String,
     val requestBodyType: BodyType,
 
@@ -66,18 +66,32 @@ data class HttpRequest(
 
     @get:Ignore
     val title: String
-        get() = "$requestMethod $path" + if(errorMessage != null) " - $errorMessage" else ""
+        get(){
+            return if(errorMessage != null) "$requestMethod $path - $errorMessage"
+            else if(isFinnished && responceStatusCode != null) "$requestMethod $path - $responceStatusCode ${responceStatusMessage ?: ""}"
+            else "$requestMethod $path"
+        }
     @get:Ignore
     val noticationTitle: String
         get() = "${responceStatusCode?: if(errorMessage == null) "..." else ""} $title"
 
     @get:Ignore
-    val isSucces: Boolean
-        get() = responceStatusCode != null && responceStatusCode in 200..299 && errorMessage != null
+    val isSuccess: Boolean
+        get() = responceStatusCode != null && responceStatusCode in 200..299 && errorMessage == null
 
     @get:Ignore
     val isFinnished: Boolean
         get() = responceStatusCode != null || errorMessage != null
+    @get:Ignore
+    val isBadRequest: Boolean
+        get() = responceStatusCode != null && responceStatusCode in 400..499
+    @get:Ignore
+    val isServerError: Boolean
+        get() = responceStatusCode != null && responceStatusCode in 500..599
+    @get:Ignore
+    val isFailedByDevice: Boolean
+        get() = errorMessage != null
+
 
     @get:Ignore
     val tookTime: Long?

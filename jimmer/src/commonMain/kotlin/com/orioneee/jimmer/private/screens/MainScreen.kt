@@ -102,7 +102,7 @@ internal fun JimmerScreen(navHostController: NavHostController) {
                                 DisplayTookTime(it)
                                 if (it.isFinnished) {
                                     Text(it.getSize())
-                                    if (it.isSucces) {
+                                    if (it.isSuccess) {
                                         Icon(
                                             Icons.Outlined.Check,
                                             contentDescription = "Success"

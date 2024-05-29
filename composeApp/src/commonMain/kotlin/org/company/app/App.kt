@@ -13,9 +13,12 @@ import androidx.compose.ui.Modifier
 import com.orioneee.jimmer.installJimmer
 import installJimmerInterceptor
 import io.ktor.client.*
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import io.ktor.utils.io.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
@@ -29,14 +32,14 @@ import java.io.IOException
 internal fun App() = AppTheme {
     val client = HttpClient()
     client.installJimmerInterceptor()
-    val scope = CoroutineScope(Dispatchers.Default)
+    val scope = CoroutineScope(Dispatchers.IO)
     val okHttp = OkHttpClient.Builder().installJimmer().build()
     Scaffold {
-        Column (
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize().padding(it)
-        ){
+        ) {
             Button(
                 onClick = {
                     val request = Request.Builder()
@@ -45,16 +48,20 @@ internal fun App() = AppTheme {
                             "Hello, World!".toRequestBody(null)
                         )
                         .build()
-                    val response = okHttp.newCall(request).enqueue(object : okhttp3.Callback {
-                        override fun onFailure(call: okhttp3.Call, e: IOException) {
-                            println(e.message)
+                    scope.launch {
+                        try {
+                            val response = okHttp.newCall(request).execute()
+                            println(response.body?.string())
+                        } catch (e: IOException) {
+                            e.printStackTrace()
+                        }
+                        try {
+                            val response = client.get("https://orioneeeserver.onrender.com/api/awards/")
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
 
-                        override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
-                            println(response.body?.string())
-                        }
                     }
-                    )
                 }
             ) {
                 Text("Send Request")
