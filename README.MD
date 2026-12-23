@@ -1,23 +1,7 @@
-# Compose Multiplatform Application
+# Jimmer
 
-## Before running!
- - install JDK 17 or higher on your machine
- - add `local.properties` file to the project root and set a path to Android SDK there
+**No longer developed. Use [Axer](https://github.com/orioneee/Axer) instead.**
 
-### Android
-To run the application on android device/emulator:  
- - open project in Android Studio and run imported android run configuration
+Jimmer was an early prototype of an HTTP inspector for Ktor. Axer is its successor: HTTP and WebSockets, mocks, crashes, logs, databases and key-value storage for Kotlin Multiplatform, Android, iOS, JVM and Flutter.
 
-To build the application bundle:
- - run `./gradlew :composeApp:assembleDebug`
- - find `.apk` file in `composeApp/build/outputs/apk/debug/composeApp-debug.apk`
-Run android simulator UI tests: `./gradlew :composeApp:pixel5Check`
-
-### Desktop
-Run the desktop application: `./gradlew :composeApp:run`
-Run desktop UI tests: `./gradlew :composeApp:jvmTest`
-
-### Experimental Browser (JS)
-Run the browser application: `./gradlew :composeApp:jsBrowserDevelopmentRun --continue`
-Run browser UI tests: `./gradlew :composeApp:jsBrowserTest`
-
+[Quick start](https://github.com/orioneee/Axer#-quick-start)
